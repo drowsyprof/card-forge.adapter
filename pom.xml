@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>forgeadapter</groupId>
+    <artifactId>forge-host</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <name>Forge adapter</name>
+    <licenses>
+        <license><name>GPL-3.0-or-later</name></license>
+    </licenses>
+
+    <properties>
+        <!-- Must match forge-version.json's version. Install it with scripts/build-forge.mjs. -->
+        <forge.version>2.0.17-7a259519f49f</forge.version>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Default program for mvn exec:java; override with -Dexec.mainClass. -->
+        <exec.mainClass>forgeadapter.SmokeTest</exec.mainClass>
+        <!-- Where the host compiles. A fork's build (scripts/build-fork.mjs) sets it to the build's
+             own folder, with forge.version, so the host built against it stays apart. -->
+        <host.build.dir>${project.basedir}/target</host.build.dir>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>forge</groupId>
+            <artifactId>forge-gui</artifactId>
+            <version>${forge.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.11.4</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <directory>${host.build.dir}</directory>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!--
+            Forge's Adventure mode with its duels in the browser. Run it with scripts/adventure.mjs,
+            which writes the patched DuelScene to target/adventure/patched-src first. Builds into
+            target/adventure, so it never touches the classes a running host was started from.
+            An app's build can set adventure.build.dir to build apart from a running Adventure too.
+            Needs Forge's libGDX modules, which build-forge.mjs installs with its adventure option.
+        -->
+        <profile>
+            <id>adventure</id>
+            <properties>
+                <exec.mainClass>forgeadapter.adventure.AdventureMain</exec.mainClass>
+                <adventure.build.dir>${project.basedir}/target/adventure</adventure.build.dir>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>forge</groupId>
+                    <artifactId>forge-gui-mobile-dev</artifactId>
+                    <version>${forge.version}</version>
+                </dependency>
+            </dependencies>
+            <build>
+                <directory>${adventure.build.dir}</directory>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>3.6.0</version>
+                        <executions>
+                            <execution>
+                                <id>adventure-sources</id>
+                                <phase>generate-sources</phase>
+                                <goals><goal>add-source</goal></goals>
+                                <configuration>
+                                    <sources>
+                                        <source>${project.basedir}/src/adventure/java</source>
+                                        <source>${project.build.directory}/patched-src</source>
+                                    </sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

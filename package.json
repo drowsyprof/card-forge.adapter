@@ -1,0 +1,19 @@
+{
+  "name": "forge-adapter",
+  "private": true,
+  "description": "Runs Forge's rules engine headless and offers it to a JavaScript app over a WebSocket.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "adventure": "node scripts/adventure.mjs",
+    "build-forge": "node scripts/build-forge.mjs",
+    "test": "npm run scripts-test && npm run java-test && npm run js-test",
+    "scripts-test": "node --test \"scripts/*.test.mjs\"",
+    "java-test": "mvn -q test",
+    "js-test": "npm --prefix js test"
+  }
+}

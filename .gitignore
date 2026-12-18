@@ -1,0 +1,4 @@
+# Forge's checkout and fork builds (scripts/build-forge.mjs, scripts/build-fork.mjs)
+/vendor
+/target
+node_modules/

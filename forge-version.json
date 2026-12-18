@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/drowsyprof/forge.git",
+  "branch": "augment-master-2026-12-17",
+  "commit": "7a259519f49f3a8890c259ea2a4f80fcbc67f994",
+  "date": "2026-12-16",
+  "version": "2.0.17-7a259519f49f",
+  "modules": ["forge-core", "forge-game", "forge-ai", "forge-gui"],
+  "adventureModules": ["forge-gui-mobile", "forge-gui-mobile-dev"]
+}
