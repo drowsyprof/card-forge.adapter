@@ -86,7 +86,7 @@ export class Connection {
       const timer = setTimeout(() => { ws.close(); reject(new ForgeError(`The Forge adapter at ${url} didn't answer.`, 'timeout')); }, timeoutMs);
       const stop = c.listen(m => {
         if (m.type === 'welcome') { welcomed = true; clearTimeout(timer); stop(); resolve({ connection: c, welcome: m }); }
-        else if (m.type === 'error' && m.code == null) { clearTimeout(timer); stop(); ws.close(); reject(new ForgeError(m.message ?? 'The Forge adapter refused the connection.')); }
+        else if (m.type === 'error' && (m.code == null || m.code === 'protocol')) { clearTimeout(timer); stop(); ws.close(); reject(new ForgeError(m.message ?? 'The Forge adapter refused the connection.', m.code ?? undefined)); }
       });
       on(ws, 'open', () => ws.send(JSON.stringify({ t: 'hello', protocol: PROTOCOL, ...hello })));
       on(ws, 'error', () => { clearTimeout(timer); reject(new ForgeError(`Could not connect to the Forge adapter at ${url}.`, 'unreachable')); });

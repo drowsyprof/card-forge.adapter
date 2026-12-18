@@ -6,6 +6,7 @@ The version number is `PROTOCOL` in `WebHost.java`. A change that an app built f
 
 ## Changes from version 19
 
+- A `hello` with another protocol version gets the error code `protocol`, with the adapter's `protocol`.
 - Seats have no `librarySVars` or `libraryToHand`. The app's connection changes a running game with `zoneCards`, `setSVar`, `moveCard` and `setHandSize` ([Changing a game](#changing-a-game)), and every card has `rarity`.
 - `FORGE_ADAPTER_OVERLAYS` is gone. An app that adds cards, editions or block data builds its own `res/` and names its folder in `FORGE_ADAPTER_FORGE_INSTALL`. The card list has every card Forge loads, and no command zone card is a `rules` piece. `OpenBoosters` takes the boosters to open as arguments.
 - Choosing a fork of Forge is the app's launcher's: `forks`, `forkBuild`, `forkCancel`, `forkUse`, `forkRemove`, the welcome's `fork` and the fork settings (`FORGE_ADAPTER_FORGE_FORK`, `FORGE_ADAPTER_FORGE_PIN`, `FORGE_ADAPTER_FORK_COMMAND`, `FORGE_ADAPTER_RESTART_CODE`) are gone. `scripts/build-fork.mjs` builds a fork and `launch.mjs` `adapterCommand` starts the adapter on a build ([docs/forge-forks.md](forge-forks.md)).
@@ -1590,7 +1591,7 @@ Forge itself uses its own data and cache folders, the ones every Forge install o
 
 | Code | Meaning |
 | --- | --- |
-| (none) | The `hello`'s protocol version isn't the adapter's. |
+| `protocol` | The `hello`'s protocol version isn't the adapter's. The error's `protocol` is the adapter's, and the connection is not welcomed. |
 | `badMessage` | The adapter could not use a message. |
 | `noGame` | No game is running for the message, or no such table. |
 | `illegalDeck` | A deck breaks the mode's rules. |

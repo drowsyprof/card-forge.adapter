@@ -1,0 +1,76 @@
+# Builds an engine (scripts/package-engine.mjs: the adapter with Forge, as one archive) and publishes
+# it as a release: on each push to main for the pinned Forge, or by hand for a Forge fork's branch,
+# tag or commit. docs/engines.md says what an engine holds and how an app finds and runs one.
+name: Engine
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'js/docs/**']
+  workflow_dispatch:
+    inputs:
+      forge_repo:
+        description: 'A Forge repository to build instead of the pin (owner/name). Empty: the pin.'
+        required: false
+        default: ''
+      forge_ref:
+        description: "Its branch, tag or commit."
+        required: false
+        default: master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: engine-${{ github.ref }}-${{ inputs.forge_repo }}-${{ inputs.forge_ref }}
+  cancel-in-progress: false
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build and pack
+        env:
+          FORGE_REPO: ${{ inputs.forge_repo }}
+          FORGE_REF: ${{ inputs.forge_ref }}
+        run: |
+          if [ -n "$FORGE_REPO" ]; then
+            node scripts/package-engine.mjs --out dist --forge-repo "$FORGE_REPO" --forge-ref "${FORGE_REF:-master}"
+          else
+            node scripts/package-engine.mjs --out dist
+          fi
+
+      - name: Test
+        run: mvn -q -B test -Dforge.version="$(node -p "require('./forge-version.json').version")"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          json=$(ls dist/*.json)
+          name=$(node -p "require('./$json').name")
+          forge=$(node -p "require('./$json').forge.version")
+          tag="engine-$(git rev-parse --short=12 HEAD)-forge-$forge"
+          {
+            echo "The adapter at $(git rev-parse HEAD) with Forge $forge. Unpack the archive and see docs/engines.md."
+            echo
+            echo '```json'
+            cat "$json"
+            echo '```'
+          } > notes.md
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" dist/*.tar.gz dist/*.sha256 "$json" --clobber
+          else
+            gh release create "$tag" dist/*.tar.gz dist/*.sha256 "$json" --title "Engine: adapter $(git rev-parse --short HEAD), Forge $forge" --notes-file notes.md --target "$GITHUB_SHA"
+          fi

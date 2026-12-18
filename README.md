@@ -58,6 +58,10 @@ The adapter can also run on a build of another fork, built with `scripts/build-f
 
 Where the adapter reads one of Forge's private fields, or depends on how a Forge class behaves inside, the class comment says so and names the Forge version. Check those when moving the pin.
 
+## Prebuilt engines
+
+An app need not build anything: each push to `main` publishes an engine, the adapter with the pinned Forge packed as one archive, as a release of this repository, and the Engine workflow builds one for a fork's branch, tag or commit when run by hand. The player's computer then needs only a Java 17 or newer runtime. `npm run package-engine` makes the same archive locally. See [`docs/engines.md`](docs/engines.md).
+
 ## Forge's folders
 
 The adapter uses Forge's own data and cache folders, the same ones a Forge install on the computer uses (`~/Library/Application Support/Forge` and `~/Library/Caches/Forge` on macOS). Preferences, decks, quest and Adventure saves, custom cards and downloaded card images are shared with any Forge install. Don't play the same Adventure save in two programs at once.

@@ -11,6 +11,7 @@
     "start": "node scripts/start.mjs",
     "adventure": "node scripts/adventure.mjs",
     "build-forge": "node scripts/build-forge.mjs",
+    "package-engine": "node scripts/package-engine.mjs",
     "test": "npm run scripts-test && npm run java-test && npm run js-test",
     "scripts-test": "node --test \"scripts/*.test.mjs\"",
     "java-test": "mvn -q test",

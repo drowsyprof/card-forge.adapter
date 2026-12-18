@@ -1616,6 +1616,8 @@ public final class WebHost {
         if (v != PROTOCOL) {
             JsonObject e = new JsonObject();
             e.addProperty("type", "error");
+            e.addProperty("code", "protocol");
+            e.addProperty("protocol", PROTOCOL);
             e.addProperty("message", "Host speaks protocol " + PROTOCOL + ", client sent " + v + ".");
             session(0).sendTo(ch, e);
             return;
