@@ -84,12 +84,15 @@ export function applyPatches(name, source, patches, list) {
 /** Forge's DuelScene source with PATCHES applied. */
 export const patchDuelScene = source => applyPatches('DuelScene', source, PATCHES, 'PATCHES');
 
-/** Writes every PATCHED source, patched, under dir (the build's patched-src folder). Throws as applyPatches does. */
-export function writePatchedSources(dir) {
+/**
+ * Writes every PATCHED source, patched, under dir (the build's patched-src folder), from Forge's
+ * source at `forgeSrc` (vendor/forge by default). Throws as applyPatches does.
+ */
+export function writePatchedSources(dir, forgeSrc = join(root, 'vendor/forge')) {
   for (const f of PATCHED) {
     const patched = join(dir, f.path.replace(/^[^/]+\/src\//, ''));
     mkdirSync(dirname(patched), { recursive: true });
-    writeFileSync(patched, applyPatches(f.name, readFileSync(join(root, 'vendor/forge', f.path), 'utf8'), f.patches, f.list));
+    writeFileSync(patched, applyPatches(f.name, readFileSync(join(forgeSrc, f.path), 'utf8'), f.patches, f.list));
   }
 }
 

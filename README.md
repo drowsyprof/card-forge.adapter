@@ -58,9 +58,9 @@ The adapter can also run on a build of another fork, built with `scripts/build-f
 
 Where the adapter reads one of Forge's private fields, or depends on how a Forge class behaves inside, the class comment says so and names the Forge version. Check those when moving the pin.
 
-## Prebuilt engines
+## Engines
 
-An app need not build anything: each push to `main` publishes an engine, the adapter with the pinned Forge packed as one archive, as a release of this repository, and the Engine workflow builds one for a fork's branch, tag or commit when run by hand. The player's computer then needs only a Java 17 or newer runtime. `npm run package-engine` makes the same archive locally. See [`docs/engines.md`](docs/engines.md).
+An app that ships the adapter, or lets its players choose a Forge, builds an engine: the adapter compiled against one Forge, with every jar it needs and Forge's `res/`, in one folder that a Java runtime runs with nothing else installed. `npm run build-engine -- --repo <owner/name> --ref <branch, tag or commit>` builds one from any public fork on GitHub, downloading it without git; Maven and a JDK do the rest. See [`docs/engines.md`](docs/engines.md).
 
 ## Forge's folders
 
